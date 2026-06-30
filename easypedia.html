@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Easypedia</title>
+<style>
+  :root{
+    --bg: #0f1b1a;
+    --panel: #14211f;
+    --panel-2: #1a2b28;
+    --ink: #eaf2ef;
+    --muted: #9bb0ac;
+    --accent: #4fd1a5;
+    --accent-dim: #2b6e57;
+    --warn: #e8b14d;
+    --danger: #e8615a;
+    --line: #25403b;
+    --radius: 10px;
+    font-size: 16px;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Iowan Old Style","Georgia",serif;
+    line-height:1.5;
+  }
+  .mono{ font-family: "SFMono-Regular","Menlo","Consolas",monospace; }
+  header{
+    padding: 28px 24px 18px;
+    border-bottom: 1px solid var(--line);
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  header h1{
+    margin:0;
+    font-size: 1.5rem;
+    letter-spacing: 0.01em;
+  }
+  header .tag{
+    color: var(--muted);
+    font-family: "SFMono-Regular","Menlo","Consolas",monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  main{
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+  .disclaimer{
+    background: var(--panel-2);
+    border: 1px solid var(--warn);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    color: var(--warn);
+    font-family: "SFMono-Regular","Menlo","Consolas",monospace;
+    font-size: 0.82rem;
+    margin-bottom: 24px;
+  }
+  .panel{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 20px;
+  }
+  .panel h2{
+    margin: 0 0 16px;
+    font-size: 1rem;
+    font-family: "SFMono-Regular","Menlo","Consolas",monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+  .row{
+    display:flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .field{
+    flex: 1 1 200px;
+    display:flex;
+    flex-direction:column;
+    gap: 6px;
+  }
+  label{
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-family: "SFMono-Regular","Menlo","Consolas",monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  input, select{
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 12px;
+    color: var(--ink);
+    font-size: 1rem;
+    font-family: inherit;
+  }
+  input:focus, select:focus{
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+  button{
+    background: var(--accent);
+    color: #0f1b1a;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 22px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: "SFMono-Regular","Menlo","Consolas",monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  button:hover{ background: #67e0b6; }
+  button:focus-visible{ outline: 2px solid var(--ink); outline-offset: 2px; }
+  .med-info{
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 4px;
+  }
+  .result{
+    display:none;
+  }
+  .result.show{ display:block; }
+  .result-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  @media (max-width:560px){ .result-grid{ grid-template-columns: 1fr; } }
+  .stat{
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .stat .label{
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-family: "SFMono-Regular","Menlo","Consolas",monospace;
+    margin-bottom: 6px;
+  }
+  .stat .value{
+    font-size: 1.4rem;
+    font-family: "SFMono-Regular","Menlo","Consolas",monospace;
+    color: var(--accent);
+  }
+  .alert{
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-size: 0.88rem;
+    border: 1px solid;
+  }
+  .alert.warn{ background: rgba(232,177,77,0.1); border-color: var(--warn); color: var(--warn); }
+  .alert.danger{ background: rgba(232,97,90,0.1); border-color: var(--danger); color: var(--danger); }
+  .alert.info{ background: rgba(79,209,165,0.08); border-color: var(--accent-dim); color: var(--accent); }
+  .steps{
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px 18px;
+    font-family: "SFMono-Regular","Menlo","Consolas",monospace;
+    font-size: 0.85rem;
+    color: var(--ink);
+    white-space: pre-line;
+  }
+  footer{
+    text-align:center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 30px 24px 40px;
+    font-family: "SFMono-Regular","Menlo","Consolas",monospace;
+  }
+  nav.tabs{
+    display:flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  nav.tabs button.tabBtn{
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    padding: 14px 16px;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  nav.tabs button.tabBtn.active{
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  nav.tabs button.tabBtn:hover{ background: var(--panel-2); color: var(--ink); }
+  .view{ display:none; }
+  .view.active{ display:block; }
+  table.simple{
+    width:100%;
+    border-collapse: collapse;
+    font-family: "SFMono-Regular","Menlo","Consolas",monospace;
+    font-size: 0.82rem;
+  }
+  table.simple th, table.simple td{
+    border: 1px solid var(--line);
+    padding: 8px 10px;
+    text-align: left;
+  }
+  table.simple th{
+    background: var(--panel-2);
+    color: var(--accent);
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+  }
+  .badge{
+    display:inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.72rem;
+    font-family: "SFMono-Regular","Menlo","Consolas",monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border: 1px solid;
+  }
+  .flow{
+    display:flex;
+    flex-direction:column;
+    gap: 8px;
+  }
+  .flow-step{
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 0.88rem;
+  }
+  .flow-step .stepnum{
+    font-family: "SFMono-Regular","Menlo","Consolas",monospace;
+    color: var(--accent);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .algo-select{
+    margin-bottom: 18px;
+  }
+  .pk-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  @media (max-width:640px){ .pk-grid{ grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Easypedia</h1>
+  <div class="tag">calcul de dose · usage local · sans serveur</div>
+</header>
+
+<nav class="tabs">
+  <button class="tabBtn active" data-tab="dose">Calcul de dose</button>
+  <button class="tabBtn" data-tab="pk">Pharmacocinétique</button>
+  <button class="tabBtn" data-tab="renal">Fonction rénale</button>
+  <button class="tabBtn" data-tab="rcp">Algorithmes RCP</button>
+</nav>
+
+<main>
+  <!-- <div class="disclaimer">
+    ⚠ Outil d'aide au calcul à usage pédagogique. Les valeurs de dosage doivent être vérifiées
+    avec une référence validée (Vidal, BNF for Children, RCP officiel, pharmacie hospitalière)
+    avant toute administration. Ne remplace pas le jugement clinique ni la double vérification.
+  </div> -->
+
+  <!-- ================= VUE 1 : CALCUL DE DOSE ================= -->
+  <div class="view active" id="view-dose">
+    <div class="panel">
+      <h2>1 · Patient & médicament</h2>
+      <div class="row">
+        <div class="field">
+          <label for="poids">Poids (kg)</label>
+          <input type="number" id="poids" min="0.3" max="150" step="0.1" placeholder="ex : 12">
+        </div>
+        <div class="field">
+          <label for="age">Âge (optionnel, en mois)</label>
+          <input type="number" id="age" min="0" max="216" step="1" placeholder="ex : 36">
+        </div>
+      </div>
+      <div class="row">
+        <div class="field" style="flex:1 1 100%;">
+          <label for="medicament">Médicament</label>
+          <select id="medicament"></select>
+          <div class="med-info" id="medInfo"></div>
+        </div>
+      </div>
+      <div class="row" id="indicationRow" style="display:none;">
+        <div class="field" style="flex:1 1 100%;">
+          <label for="indication">Indication</label>
+          <select id="indication"></select>
+        </div>
+      </div>
+      <button id="calcBtn">Calculer la dose</button>
+    </div>
+
+    <div class="panel result" id="resultPanel">
+      <h2>2 · Résultat</h2>
+      <div id="alerts"></div>
+      <div class="result-grid">
+        <div class="stat">
+          <div class="label">Dose calculée</div>
+          <div class="value" id="doseValue">—</div>
+        </div>
+        <div class="stat">
+          <div class="label">Volume à prélever</div>
+          <div class="value" id="volumeValue">—</div>
+        </div>
+      </div>
+      <div class="steps" id="steps"></div>
+    </div>
+  </div>
+
+  <!-- ================= VUE 2 : PHARMACOCINÉTIQUE ================= -->
+  <div class="view" id="view-pk">
+    <div class="panel">
+      <h2>Stade de maturation pharmacocinétique</h2>
+      <div class="row">
+        <div class="field" style="flex:1 1 100%;">
+          <label for="pkStade">Stade de l'enfant</label>
+          <select id="pkStade"></select>
+        </div>
+      </div>
+      <div id="pkResult"></div>
+    </div>
+  </div>
+
+  <!-- ================= VUE 3 : FONCTION RÉNALE ================= -->
+  <div class="view" id="view-renal">
+    <div class="panel">
+      <h2>Clairance rénale — formule de Schwartz (2009)</h2>
+      <div class="row">
+        <div class="field">
+          <label for="renalTaille">Taille (cm)</label>
+          <input type="number" id="renalTaille" min="20" max="200" step="0.5" placeholder="ex : 95">
+        </div>
+        <div class="field">
+          <label for="renalCreat">Créatininémie (µmol/L)</label>
+          <input type="number" id="renalCreat" min="5" max="2000" step="1" placeholder="ex : 35">
+        </div>
+      </div>
+      <button id="renalBtn">Calculer le DFG</button>
+      <div id="renalResult"></div>
+    </div>
+  </div>
+
+  <!-- ================= VUE 4 : ALGORITHMES RCP ================= -->
+  <div class="view" id="view-rcp">
+    <div class="panel">
+      <h2>Algorithmes de réanimation pédiatrique</h2>
+      <div class="row algo-select">
+        <div class="field" style="flex:1 1 100%;">
+          <label for="rcpChoix">Situation clinique</label>
+          <select id="rcpChoix"></select>
+        </div>
+      </div>
+      <div id="rcpResult"></div>
+    </div>
+  </div>
+</main>
+
+<!-- <footer>PédiDose — outil local, aucune donnée envoyée à un serveur. Toujours vérifier avec une source officielle.</footer> -->
+
+<script>
+/* ============================================================
+   BASE DE DONNÉES MÉDICAMENTS
+   Chaque médicament : dose en mg/kg/prise (ou /jour selon mention),
+   dose max absolue, concentration de la forme galénique de référence,
+   intervalle, alertes spécifiques, indications multiples si besoin.
+   Sources de référence à vérifier : Vidal, BNF for Children.
+   Valeurs fournies à titre PÉDAGOGIQUE — à valider avant usage réel.
+   ============================================================ */
+
+const MEDICAMENTS = {
+  paracetamol: {
+    nom: "Paracétamol",
+    forme: "Sirop 24 mg/mL (ex : Doliprane)",
+    concentration: 24, // mg/mL
+    indications: {
+      standard: {
+        label: "Douleur / fièvre",
+        mgParKg: 15,
+        doseMaxAbsolue: 1000,
+        intervalle: "toutes les 6 h, max 4 prises/24h",
+        doseMaxJourParKg: 60
+      }
+    },
+    alertesFixes: []
+  },
+  ibuprofene: {
+    nom: "Ibuprofène",
+    forme: "Sirop 20 mg/mL (ex : Advil/Nurofen)",
+    concentration: 20,
+    indications: {
+      standard: {
+        label: "Douleur / fièvre (> 3 mois)",
+        mgParKg: 7.5,
+        doseMaxAbsolue: 400,
+        intervalle: "toutes les 8 h, max 3 prises/24h",
+        doseMaxJourParKg: 30
+      }
+    },
+    alertesFixes: ["Contre-indiqué avant 3 mois et en cas de varicelle/déshydratation."]
+  },
+  amoxicilline: {
+    nom: "Amoxicilline",
+    forme: "Suspension 125 mg/5mL (25 mg/mL)",
+    concentration: 25,
+    indications: {
+      standard: {
+        label: "Infection courante (otite, angine)",
+        mgParKg: 25,
+        doseMaxAbsolue: 1000,
+        intervalle: "toutes les 12 h (2 prises/jour)",
+        doseMaxJourParKg: 80
+      },
+      pneumonie: {
+        label: "Pneumonie / forte dose",
+        mgParKg: 45,
+        doseMaxAbsolue: 1500,
+        intervalle: "toutes les 12 h (2 prises/jour)",
+        doseMaxJourParKg: 90
+      }
+    },
+    alertesFixes: ["Vérifier allergie aux bêta-lactamines avant administration."]
+  },
+  midazolam: {
+    nom: "Midazolam",
+    forme: "Solution buccale 5 mg/mL",
+    concentration: 5,
+    indications: {
+      standard: {
+        label: "Crise convulsive (voie buccale)",
+        mgParKg: 0.3,
+        doseMaxAbsolue: 10,
+        intervalle: "dose unique, répétable une fois après 10 min si échec",
+        doseMaxJourParKg: 0.6
+      }
+    },
+    alertesFixes: ["Médicament à marge thérapeutique étroite — surveiller la fonction respiratoire.", "Hors AMM fréquent selon âge/indication — vérifier le protocole local."]
+  },
+  adrenaline: {
+    nom: "Adrénaline (anaphylaxie)",
+    forme: "Solution injectable 1 mg/mL (1:1000)",
+    concentration: 1,
+    indications: {
+      standard: {
+        label: "Anaphylaxie — IM",
+        mgParKg: 0.01,
+        doseMaxAbsolue: 0.5,
+        intervalle: "IM, répétable toutes les 5-15 min si besoin",
+        doseMaxJourParKg: null
+      }
+    },
+    alertesFixes: ["Voie intramusculaire (face antéro-latérale de la cuisse) — jamais IV en bolus dans ce contexte.", "Dose vitale : vérifier le calcul deux fois, médicament à haut risque."]
+  },
+  amoxicillineAcideClav: {
+    nom: "Amoxicilline / Ac. clavulanique",
+    forme: "Suspension 100 mg/5mL d'amoxicilline (20 mg/mL)",
+    concentration: 20,
+    indications: {
+      standard: {
+        label: "Infection ORL / respiratoire",
+        mgParKg: 25,
+        doseMaxAbsolue: 875,
+        intervalle: "toutes les 12 h (2 prises/jour)",
+        doseMaxJourParKg: 80
+      }
+    },
+    alertesFixes: ["Dose exprimée en équivalent amoxicilline.", "Risque de diarrhée — informer les parents."]
+  },
+
+  // Source : Drugs.com Zithromax Dosage Guide ; MSF Medical Guidelines (azithromycin oral) ;
+  // Calculory pediatric azithromycin protocol. Schéma 5 jours = référence la plus courante.
+  // Vérifier la concentration exacte de la suspension utilisée localement (100mg/5mL vs 200mg/5mL).
+  azithromycine: {
+    nom: "Azithromycine",
+    forme: "Suspension 200 mg/5mL (40 mg/mL) — vérifier le dosage du flacon utilisé",
+    concentration: 40,
+    indications: {
+      jour1: {
+        label: "Jour 1 (dose de charge)",
+        mgParKg: 10,
+        doseMaxAbsolue: 500,
+        intervalle: "1 fois/jour, jour 1 uniquement",
+        doseMaxJourParKg: 10
+      },
+      jour2a5: {
+        label: "Jours 2 à 5 (entretien)",
+        mgParKg: 5,
+        doseMaxAbsolue: 250,
+        intervalle: "1 fois/jour, du jour 2 au jour 5",
+        doseMaxJourParKg: 5
+      },
+      otiteDoseUnique: {
+        label: "Otite moyenne aiguë — dose unique",
+        mgParKg: 30,
+        doseMaxAbsolue: 1500,
+        intervalle: "dose unique",
+        doseMaxJourParKg: 30
+      }
+    },
+    alertesFixes: ["Prudence avant 6 semaines de vie (risque de sténose du pylore).", "Vérifier l'absence d'allergie aux macrolides et le risque d'allongement du QT."]
+  },
+
+  // Source : posologie standard largement publiée (Vidal, BNF for Children) pour la fièvre/douleur
+  // par voie rectale chez l'enfant. À confirmer avec la notice du produit utilisé localement,
+  // les suppositoires existent en plusieurs dosages fixes (pas de titration fine possible).
+  paracetamolSuppositoire: {
+    nom: "Paracétamol (suppositoire)",
+    forme: "Suppositoires dosés fixes (ex : 100/150/200/300/600 mg) — pas de concentration mg/mL",
+    concentration: 1, // non utilisé pour cette forme : voir alerte
+    indications: {
+      standard: {
+        label: "Douleur / fièvre — voie rectale",
+        mgParKg: 15,
+        doseMaxAbsolue: 1000,
+        intervalle: "toutes les 6 h, max 4 prises/24h",
+        doseMaxJourParKg: 60
+      }
+    },
+    alertesFixes: ["Forme suppositoire : la dose calculée doit être arrondie au dosage fixe le plus proche disponible (ex : 150 mg, 200 mg...). Le volume affiché n'est pas pertinent pour cette forme — ignorer le champ « volume »."]
+  },
+
+  // Source : posologie standard de référence pour crise convulsive (voie rectale),
+  // cohérente avec les protocoles d'urgence pédiatrique courants. À vérifier avec le protocole local.
+  diazepamRectal: {
+    nom: "Diazépam (gel rectal)",
+    forme: "Gel rectal (ex : Stesolid/Valium 5 mg/2,5mL → 2 mg/mL)",
+    concentration: 2,
+    indications: {
+      standard: {
+        label: "Crise convulsive — voie rectale",
+        mgParKg: 0.5,
+        doseMaxAbsolue: 10,
+        intervalle: "dose unique, répétable une fois après 5-10 min si échec",
+        doseMaxJourParKg: 1
+      }
+    },
+    alertesFixes: ["Surveiller la fonction respiratoire après administration.", "Vérifier le protocole local — l'âge minimal et la dose peuvent varier selon les recommandations en vigueur."]
+  }
+};
+
+/* ============================================================
+   INITIALISATION DES SELECTS
+   ============================================================ */
+
+const medSelect = document.getElementById("medicament");
+const indSelect = document.getElementById("indication");
+const indRow = document.getElementById("indicationRow");
+const medInfo = document.getElementById("medInfo");
+
+function peuplerMedicaments(){
+  Object.keys(MEDICAMENTS).forEach(key => {
+    const opt = document.createElement("option");
+    opt.value = key;
+    opt.textContent = MEDICAMENTS[key].nom;
+    medSelect.appendChild(opt);
+  });
+}
+
+function peuplerIndications(medKey){
+  indSelect.innerHTML = "";
+  const med = MEDICAMENTS[medKey];
+  const keys = Object.keys(med.indications);
+  if(keys.length <= 1){
+    indRow.style.display = "none";
+  } else {
+    indRow.style.display = "flex";
+    keys.forEach(k => {
+      const opt = document.createElement("option");
+      opt.value = k;
+      opt.textContent = med.indications[k].label;
+      indSelect.appendChild(opt);
+    });
+  }
+  medInfo.textContent = med.forme;
+}
+
+medSelect.addEventListener("change", () => {
+  peuplerIndications(medSelect.value);
+});
+
+peuplerMedicaments();
+peuplerIndications(medSelect.value);
+
+/* ============================================================
+   CALCUL
+   ============================================================ */
+
+function formatNombre(n, decimales = 2){
+  return Number(n.toFixed(decimales)).toString().replace(".", ",");
+}
+
+document.getElementById("calcBtn").addEventListener("click", () => {
+  const poids = parseFloat(document.getElementById("poids").value);
+  const ageMois = parseFloat(document.getElementById("age").value);
+  const medKey = medSelect.value;
+  const med = MEDICAMENTS[medKey];
+  const indKeys = Object.keys(med.indications);
+  const indKey = indKeys.length > 1 ? indSelect.value : indKeys[0];
+  const ind = med.indications[indKey];
+
+  const alertsDiv = document.getElementById("alerts");
+  const resultPanel = document.getElementById("resultPanel");
+  alertsDiv.innerHTML = "";
+
+  if(!poids || poids <= 0){
+    alertsDiv.innerHTML = '<div class="alert danger">Veuillez saisir un poids valide avant de calculer.</div>';
+    resultPanel.classList.add("show");
+    document.getElementById("doseValue").textContent = "—";
+    document.getElementById("volumeValue").textContent = "—";
+    document.getElementById("steps").textContent = "";
+    return;
+  }
+
+  // Calcul dose brute
+  let doseCalculee = poids * ind.mgParKg;
+  let plafonnee = false;
+  if(ind.doseMaxAbsolue && doseCalculee > ind.doseMaxAbsolue){
+    doseCalculee = ind.doseMaxAbsolue;
+    plafonnee = true;
+  }
+
+  const volume = doseCalculee / med.concentration;
+
+  // Affichage des valeurs
+  document.getElementById("doseValue").textContent = formatNombre(doseCalculee) + " mg";
+  document.getElementById("volumeValue").textContent = formatNombre(volume) + " mL";
+
+  // Construction des alertes
+  let alertesHTML = "";
+
+  if(plafonnee){
+    alertesHTML += `<div class="alert warn">Dose plafonnée à la dose maximale absolue (${ind.doseMaxAbsolue} mg), au lieu de ${formatNombre(poids*ind.mgParKg)} mg calculée par le poids.</div>`;
+  }
+
+  if(poids > 50){
+    alertesHTML += `<div class="alert warn">Poids ≥ 50 kg : vérifier si une posologie "adulte" standard ne serait pas plus appropriée.</div>`;
+  }
+
+  if(poids < 3){
+    alertesHTML += `<div class="alert danger">Poids < 3 kg : population néonatale/prématurée — la posologie standard peut ne pas s'appliquer. Avis spécialisé recommandé.</div>`;
+  }
+
+  med.alertesFixes.forEach(a => {
+    alertesHTML += `<div class="alert info">${a}</div>`;
+  });
+
+  if(ind.doseMaxJourParKg && (poids * ind.mgParKg) <= ind.doseMaxAbsolue){
+    // info dose journalière max si pertinent
+  }
+
+  alertsDiv.innerHTML = alertesHTML;
+
+  // Étapes
+  let etapes = "";
+  etapes += `Médicament : ${med.nom} (${ind.label})\n`;
+  etapes += `Forme de référence : ${med.forme}\n`;
+  etapes += `Poids patient : ${formatNombre(poids,1)} kg\n`;
+  if(ageMois){
+    etapes += `Âge : ${formatNombre(ageMois,0)} mois\n`;
+  }
+  etapes += `\nÉtape 1 — Dose par poids :\n`;
+  etapes += `  ${formatNombre(poids,1)} kg × ${ind.mgParKg} mg/kg = ${formatNombre(poids*ind.mgParKg)} mg\n`;
+  if(plafonnee){
+    etapes += `\nÉtape 2 — Plafonnement :\n`;
+    etapes += `  Dose calculée (${formatNombre(poids*ind.mgParKg)} mg) > dose max absolue (${ind.doseMaxAbsolue} mg)\n`;
+    etapes += `  → Dose retenue : ${ind.doseMaxAbsolue} mg\n`;
+  }
+  etapes += `\nÉtape ${plafonnee ? 3 : 2} — Volume à prélever :\n`;
+  etapes += `  ${formatNombre(doseCalculee)} mg ÷ ${med.concentration} mg/mL = ${formatNombre(volume)} mL\n`;
+  etapes += `\nFréquence : ${ind.intervalle}`;
+
+  document.getElementById("steps").textContent = etapes;
+
+  resultPanel.classList.add("show");
+});
+
+/* ============================================================
+   NAVIGATION ENTRE ONGLETS
+   ============================================================ */
+document.querySelectorAll(".tabBtn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tabBtn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("view-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+/* ============================================================
+   MODULE 2 : PHARMACOCINÉTIQUE (stades de maturation)
+   Source : principes généraux de pharmacologie pédiatrique
+   (maturation des enzymes hépatiques CYP, filtration glomérulaire,
+   composition hydrique corporelle) — Kearns et al., NEJM 2003,
+   "Developmental Pharmacology — Drug Disposition, Action, and
+   Therapy in Infants and Children". Valeurs qualitatives à but
+   pédagogique, non chiffrées précisément par molécule.
+   ============================================================ */
+const STADES_PK = {
+  premature: {
+    label: "Prématuré (< 37 SA)",
+    eau: "Eau corporelle totale ~80% du poids (vs 60% adulte) → volume de distribution augmenté pour les médicaments hydrosolubles.",
+    enzymes: "Activité des enzymes hépatiques (CYP450) très immature, en particulier CYP3A4 et CYP2D6 → clairance hépatique fortement réduite.",
+    renal: "Filtration glomérulaire très basse à la naissance, maturation progressive sur plusieurs semaines → accumulation possible des médicaments à élimination rénale.",
+    message: "Risque de surdosage élevé avec les schémas posologiques standards. Privilégier un avis spécialisé en néonatologie et des intervalles allongés."
+  },
+  nouveauNe: {
+    label: "Nouveau-né à terme (0-28 jours)",
+    eau: "Eau corporelle totale ~75-80% du poids → dilution plus importante des médicaments hydrophiles.",
+    enzymes: "CYP450 encore immatures, activité enzymatique de l'ordre de 30-50% de la valeur adulte selon l'isoforme.",
+    renal: "DFG ~30-40% de la valeur adulte (rapportée à la surface corporelle), maturation rapide durant le premier mois.",
+    message: "Surveiller particulièrement les médicaments à marge thérapeutique étroite (aminosides, digoxine). Espacer les prises si besoin."
+  },
+  nourrisson: {
+    label: "Nourrisson (1-24 mois)",
+    eau: "Eau corporelle totale en diminution progressive vers les valeurs de l'enfant plus grand (~60%).",
+    enzymes: "Maturation rapide des CYP450 ; certains isoenzymes (CYP3A4, CYP2C9) peuvent même dépasser transitoirement l'activité adulte vers 6-12 mois (phénomène de surexpression relative).",
+    renal: "DFG proche ou égal à la valeur adulte rapportée à la surface corporelle dès 8-12 mois.",
+    message: "Période où certains médicaments métabolisés par le foie nécessitent des doses/kg plus élevées que chez l'adulte (clairance relative augmentée)."
+  },
+  enfant: {
+    label: "Enfant (2-11 ans)",
+    eau: "Composition corporelle proche de l'adulte, eau corporelle totale ~60%.",
+    enzymes: "Activité enzymatique hépatique souvent maximale comparée au poids — clairance par kg parfois supérieure à celle de l'adulte pour certaines molécules.",
+    renal: "Fonction rénale mature, DFG comparable à l'adulte en valeur rapportée à la surface corporelle.",
+    message: "Les posologies mg/kg standards s'appliquent généralement bien dans cette tranche d'âge."
+  },
+  adolescent: {
+    label: "Adolescent (12-17 ans)",
+    eau: "Composition corporelle qui se rapproche du profil adulte, avec des différences liées à la puberté (masse grasse/maigre selon le sexe).",
+    enzymes: "Activité enzymatique se rapprochant des valeurs adultes, avec une variabilité accrue liée aux changements hormonaux pubertaires.",
+    renal: "Fonction rénale mature.",
+    message: "Vérifier si une transition vers une posologie de type adulte (dose fixe plutôt que mg/kg) est plus appropriée, surtout au-delà de 40-50 kg."
+  }
+};
+
+const pkSelect = document.getElementById("pkStade");
+Object.keys(STADES_PK).forEach(key => {
+  const opt = document.createElement("option");
+  opt.value = key;
+  opt.textContent = STADES_PK[key].label;
+  pkSelect.appendChild(opt);
+});
+
+function afficherPK(){
+  const stade = STADES_PK[pkSelect.value];
+  const div = document.getElementById("pkResult");
+  div.innerHTML = `
+    <div class="alert info" style="margin-top:16px;">${stade.message}</div>
+    <div class="pk-grid">
+      <div class="stat"><div class="label">Compartiment hydrique</div><div style="font-size:0.85rem; margin-top:6px;">${stade.eau}</div></div>
+      <div class="stat"><div class="label">Maturation enzymatique</div><div style="font-size:0.85rem; margin-top:6px;">${stade.enzymes}</div></div>
+      <div class="stat"><div class="label">Fonction rénale</div><div style="font-size:0.85rem; margin-top:6px;">${stade.renal}</div></div>
+    </div>
+  `;
+}
+pkSelect.addEventListener("change", afficherPK);
+afficherPK();
+
+/* ============================================================
+   MODULE 3 : FONCTION RÉNALE — Formule de Schwartz révisée (2009)
+   Source : Schwartz GJ et al., "New Equations to Estimate GFR
+   in Children with CKD", J Am Soc Nephrol. 2009;20(3):629-637.
+   DFG (mL/min/1,73m²) = 0,413 × Taille(cm) / Créatinine(mg/dL)
+   Conversion créatinine : 1 mg/dL = 88,4 µmol/L
+   Stadification KDIGO (valeurs adaptées pédiatrie) à titre indicatif.
+   ============================================================ */
+document.getElementById("renalBtn").addEventListener("click", () => {
+  const taille = parseFloat(document.getElementById("renalTaille").value);
+  const creatUmol = parseFloat(document.getElementById("renalCreat").value);
+  const div = document.getElementById("renalResult");
+
+  if(!taille || !creatUmol || taille <= 0 || creatUmol <= 0){
+    div.innerHTML = '<div class="alert danger" style="margin-top:16px;">Veuillez renseigner la taille et la créatininémie.</div>';
+    return;
+  }
+
+  const creatMgDl = creatUmol / 88.4;
+  const k = 0.413; // constante de Schwartz révisée (2009), formule "bedside"
+  const dfg = (k * taille) / creatMgDl;
+
+  let stade, couleur;
+  if(dfg >= 90){ stade = "Stade 1 — fonction normale ou augmentée"; couleur = "info"; }
+  else if(dfg >= 60){ stade = "Stade 2 — légère diminution"; couleur = "info"; }
+  else if(dfg >= 45){ stade = "Stade 3a — diminution modérée"; couleur = "warn"; }
+  else if(dfg >= 30){ stade = "Stade 3b — diminution modérée à sévère"; couleur = "warn"; }
+  else if(dfg >= 15){ stade = "Stade 4 — diminution sévère"; couleur = "danger"; }
+  else { stade = "Stade 5 — insuffisance rénale terminale"; couleur = "danger"; }
+
+  div.innerHTML = `
+    <div class="result-grid" style="margin-top:16px;">
+      <div class="stat">
+        <div class="label">DFG estimé (Schwartz)</div>
+        <div class="value">${formatNombre(dfg,1)} mL/min/1,73m²</div>
+      </div>
+      <div class="stat">
+        <div class="label">Stadification KDIGO</div>
+        <div class="value" style="font-size:1rem;">${stade}</div>
+      </div>
+    </div>
+    <div class="alert ${couleur}">
+      ${dfg < 60 ? "Adaptation posologique probablement nécessaire pour les médicaments à élimination rénale (aminosides, vancomycine, etc.) — se référer aux tables d'adaptation spécifiques ou à un avis néphro-pédiatrique." : "Pas d'adaptation rénale systématique nécessaire pour la majorité des médicaments à cette fonction rénale."}
+    </div>
+    <div class="steps">Formule de Schwartz révisée (2009) — « bedside » :
+  DFG = 0,413 × Taille(cm) ÷ Créatinine(mg/dL)
+  Créatinine : ${formatNombre(creatUmol,1)} µmol/L → ${formatNombre(creatMgDl,3)} mg/dL
+  DFG = 0,413 × ${formatNombre(taille,1)} ÷ ${formatNombre(creatMgDl,3)} = ${formatNombre(dfg,1)} mL/min/1,73m²</div>
+  `;
+});
+
+/* ============================================================
+   MODULE 4 : ALGORITHMES DE RÉANIMATION PÉDIATRIQUE
+   Sources : Recommandations ERC/ILCOR (European Resuscitation Council)
+   Pediatric Life Support 2021, et recommandations SFAR/GFRUP pour
+   le choc septique et l'anaphylaxie. Présentation simplifiée à but
+   pédagogique — se référer au protocole local validé en situation réelle.
+   ============================================================ */
+const ALGOS_RCP = {
+  acr: {
+    label: "Arrêt cardio-respiratoire (ACR) pédiatrique",
+    etapes: [
+      "Vérifier l'absence de réponse et de respiration normale. Appeler à l'aide / déclencher l'alerte.",
+      "Débuter la RCP : 15 compressions thoraciques / 2 insufflations (ratio 15:2 pour 2 sauveteurs qualifiés).",
+      "Mettre en place le monitorage dès que possible (scope/défibrillateur).",
+      "Rythme choquable (FV/TV sans pouls) : 1 choc à 4 J/kg, reprendre RCP 2 min, puis réévaluer.",
+      "Rythme non choquable (asystolie/AESP) : poursuivre RCP, accès vasculaire/intra-osseux dès que possible.",
+      "Adrénaline IV/IO : 10 µg/kg (0,01 mg/kg, max 1 mg), à répéter toutes les 3-5 min.",
+      "Rechercher et traiter les causes réversibles (4H/4T : hypoxie, hypovolémie, hypo/hyperkaliémie-métabolique, hypothermie ; pneumothorax, tamponnade, toxiques, thrombose)."
+    ]
+  },
+  reaNeonat: {
+    label: "Réanimation néonatale en salle de naissance",
+    etapes: [
+      "Évaluer à la naissance : terme, tonus, respiration/cri. Si vigoureux → soins de routine.",
+      "Si non vigoureux : sécher, stimuler, libérer les voies aériennes, placer sous source de chaleur radiante.",
+      "Si apnée/gasping ou FC < 100/min après stimulation : débuter la ventilation au masque (VPP) en air ambiant (ou FiO2 adaptée selon terme).",
+      "Réévaluer la fréquence cardiaque après 30 secondes de ventilation efficace.",
+      "Si FC < 60/min malgré ventilation efficace : débuter les compressions thoraciques, ratio 3:1 (compressions:ventilations), augmenter la FiO2.",
+      "Si FC reste < 60/min après 60s de compressions+ventilation : adrénaline IV/IO 10-30 µg/kg (privilégier la voie veineuse ombilicale).",
+      "Envisager l'expansion volémique (NaCl 0,9% 10 mL/kg) si suspicion d'hypovolémie/hémorragie."
+    ]
+  },
+  anaphylaxie: {
+    label: "Anaphylaxie",
+    etapes: [
+      "Reconnaître les signes : atteinte cutanéo-muqueuse + atteinte respiratoire et/ou cardiovasculaire et/ou digestive sévère, après exposition à un allergène probable.",
+      "Retirer l'allergène si possible, allonger l'enfant (position de Trendelenburg si hypotension, position assise si détresse respiratoire prédominante).",
+      "Adrénaline IM immédiate, face antéro-latérale de la cuisse : 0,01 mg/kg (max 0,5 mg), à répéter toutes les 5-15 min si besoin.",
+      "Oxygénothérapie haut débit, monitorage (FC, PA, SpO2).",
+      "Remplissage vasculaire si signes de choc : NaCl 0,9% 20 mL/kg en bolus, à répéter selon réponse.",
+      "Traitements adjuvants après l'adrénaline : bronchodilatateurs si bronchospasme, antihistaminiques et corticoïdes (effet retardé, ne remplacent jamais l'adrénaline).",
+      "Surveillance prolongée (risque de réaction biphasique) avant toute sortie."
+    ]
+  },
+  emeEpileptique: {
+    label: "État de mal épileptique convulsif",
+    etapes: [
+      "T0 : sécuriser l'enfant, libérer les voies aériennes, oxygène, monitorage, glycémie capillaire.",
+      "T0-5min : si convulsion toujours active à 5 min → benzodiazépine de première ligne : midazolam buccal/intranasal 0,3 mg/kg (max 10 mg) ou diazépam rectal 0,5 mg/kg (max 10 mg).",
+      "T5-10min : si persistance après la première benzodiazépine, possibilité d'une 2e dose (selon protocole local) + préparer la voie veineuse.",
+      "T10-20min (2e ligne) : si échec des benzodiazépines → antiépileptique IV : phénytoïne 20 mg/kg ou lévétiracétam 40-60 mg/kg ou valproate de sodium selon contre-indications, en perfusion lente.",
+      "T20-40min (3e ligne) : si échec → avis réanimation pédiatrique pour induction d'anesthésie générale (thiopental/midazolam en continu) et intubation.",
+      "Rechercher une cause sous-jacente en parallèle (fièvre, trouble métabolique, toxique, neurologique)."
+    ]
+  },
+  chocSeptique: {
+    label: "Choc septique pédiatrique",
+    etapes: [
+      "Reconnaître précocement : altération de la conscience, temps de recoloration cutanée allongé, extrémités froides ou au contraire chocs chauds, tachycardie, hypotension (signe tardif chez l'enfant).",
+      "Oxygénothérapie, monitorage continu (FC, PA, SpO2, diurèse), 2 accès vasculaires (voie intra-osseuse si échec en moins de 5 min).",
+      "Remplissage vasculaire précoce : NaCl 0,9% ou Ringer lactate 10-20 mL/kg en bolus sur 5-10 min, réévaluation après chaque bolus (risque de surcharge).",
+      "Antibiothérapie probabiliste à large spectre dans l'heure suivant la reconnaissance, après prélèvements bactériologiques si possible sans retarder le traitement.",
+      "Si choc persistant après 40-60 mL/kg de remplissage : débuter les amines vasoactives (adrénaline ou noradrénaline en continu, posologie titrée en réanimation).",
+      "Corriger l'hypoglycémie et l'hypocalcémie si présentes, contrôler la température.",
+      "Transfert rapide en réanimation pédiatrique."
+    ]
+  }
+};
+
+const rcpSelect = document.getElementById("rcpChoix");
+Object.keys(ALGOS_RCP).forEach(key => {
+  const opt = document.createElement("option");
+  opt.value = key;
+  opt.textContent = ALGOS_RCP[key].label;
+  rcpSelect.appendChild(opt);
+});
+
+function afficherRCP(){
+  const algo = ALGOS_RCP[rcpSelect.value];
+  const div = document.getElementById("rcpResult");
+  let html = `<div class="flow" style="margin-top:16px;">`;
+  algo.etapes.forEach((etape, i) => {
+    html += `<div class="flow-step"><div class="stepnum">Étape ${i+1}</div>${etape}</div>`;
+  });
+  html += `</div>`;
+  div.innerHTML = html;
+}
+rcpSelect.addEventListener("change", afficherRCP);
+afficherRCP();
+</script>
+
+</body>
+</html>
